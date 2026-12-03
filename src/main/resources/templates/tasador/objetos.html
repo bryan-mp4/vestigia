@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Objetos por verificar')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3">Objetos por verificar</h1>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Objeto</th>
+                    <th>Categoría</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="o : ${objetos}">
+                    <td th:text="${o.nombre}"></td>
+                    <td th:text="${o.categoria.nombre}"></td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary" th:href="@{/tasador/objetos/{id}(id=${o.id})}">Verificar</a>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(objetos)}">
+                    <td colspan="3" class="text-center text-secondary">No hay objetos pendientes de verificación.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</html>

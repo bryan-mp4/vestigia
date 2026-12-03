@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Favoritos')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3">Favoritos</h1>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="f : ${favoritos}">
+            <div class="card p-3 h-100">
+                <h3 class="h6" th:text="${f.objeto.nombre}"></h3>
+                <p class="text-secondary small mb-0" th:text="${f.objeto.categoria.nombre}"></p>
+            </div>
+        </div>
+    </div>
+    <p th:if="${#lists.isEmpty(favoritos)}" class="text-secondary mt-3">No tienes favoritos.</p>
+</main>
+</html>

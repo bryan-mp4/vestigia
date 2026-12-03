@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Detalle de subasta')}">
+<main th:fragment="contenido">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/}">Inicio</a></li>
+            <li class="breadcrumb-item active" th:text="${objeto.nombre}"></li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div id="galeria" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item" th:each="img,iter : ${objeto.imagenes}" th:classappend="${iter.first} ? 'active'">
+                        <img th:src="@{/imagenes/{id}(id=${img.id})}" class="d-block w-100 rounded" alt="Imagen del objeto">
+                    </div>
+                    <div class="carousel-item active" th:if="${#lists.isEmpty(objeto.imagenes)}">
+                        <img th:src="@{/img/placeholder.svg}" class="d-block w-100 rounded" alt="Sin imagen">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h1 th:text="${objeto.nombre}"></h1>
+            <p class="text-secondary" th:text="${objeto.categoria.nombre}"></p>
+            <p th:text="${objeto.descripcion}"></p>
+            <ul class="list-unstyled">
+                <li><strong>Época u origen:</strong> <span th:text="${objeto.epocaOrigen}"></span></li>
+                <li><strong>Estado de conservación:</strong> <span th:text="${objeto.estadoConservacion}"></span></li>
+                <li><strong>Estado de la subasta:</strong>
+                    <span th:switch="${estadoEfectivo.name()}">
+                        <span th:case="'PROGRAMADA'" class="badge bg-info">Programada</span>
+                        <span th:case="'ACTIVA'" class="badge bg-success">Activa</span>
+                        <span th:case="'FINALIZADA'" class="badge bg-secondary">Finalizada</span>
+                    </span>
+                </li>
+                <li th:if="${estadoEfectivo.name() != 'FINALIZADA'}"><strong>Cierra en:</strong> <span th:text="${@formato.tiempoRestante(subasta.fechaFin, clock)}"></span></li>
+                <li th:if="${estadoEfectivo.name() == 'FINALIZADA' and subasta.resultado != null and subasta.resultado.name() == 'CON_GANADOR'}">
+                    <strong>Ganador:</strong> <span th:text="${subasta.ganador.nombre}"></span>
+                </li>
+                <li th:if="${estadoEfectivo.name() == 'FINALIZADA' and subasta.resultado != null and subasta.resultado.name() == 'CON_GANADOR'}">
+                    <strong>Precio final:</strong> <span th:text="${@formato.dinero(subasta.precioFinalCop)}"></span>
+                </li>
+                <li th:if="${estadoEfectivo.name() == 'FINALIZADA' and subasta.resultado != null and subasta.resultado.name() == 'DESIERTA'}">
+                    <strong>Resultado:</strong> Desierta
+                </li>
+                <li><strong>Precio actual:</strong> <span th:text="${@formato.dinero(precioActual)}"></span></li>
+                <li><strong>Próximo mínimo:</strong> <span th:text="${@formato.dinero(montoMinimo)}"></span></li>
+                <li><strong>Pujas:</strong> <span th:text="${numPujas}"></span></li>
+                <li><strong>Inicio:</strong> <span th:text="${@formato.fecha(subasta.fechaInicio)}"></span></li>
+                <li><strong>Fin:</strong> <span th:text="${@formato.fecha(subasta.fechaFin)}"></span></li>
+            </ul>
+
+            <hr>
+            <h2 class="h5">Historial de pujas</h2>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Fecha y hora</th>
+                            <th>Postor</th>
+                            <th>Monto</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${historial.content}">
+                            <td th:text="${@formato.fecha(p.fechaHora)}"></td>
+                            <td>
+                                <span sec:authorize="hasAnyRole('MODERADOR','ADMINISTRADOR')" th:text="${p.comprador.nombre}"></span>
+                                <span sec:authorize="!hasAnyRole('MODERADOR','ADMINISTRADOR')" th:text="${@formato.enmascararNombre(p.comprador.nombre)}"></span>
+                            </td>
+                            <td th:text="${@formato.dinero(p.montoCop)}"></td>
+                        </tr>
+                        <tr th:if="${historial.empty}">
+                            <td colspan="3" class="text-center text-secondary">Sin pujas registradas.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <nav th:if="${historial.totalPages > 1}">
+                <ul class="pagination">
+                    <li class="page-item" th:classappend="${historial.first} ? 'disabled'">
+                        <a class="page-link" th:href="@{/subastas/{id}(id=${subasta.id}, page=${historial.number-1})}">Anterior</a>
+                    </li>
+                    <li class="page-item" th:each="i : ${#numbers.sequence(0, historial.totalPages-1)}" th:classappend="${i == historial.number} ? 'active'">
+                        <a class="page-link" th:href="@{/subastas/{id}(id=${subasta.id}, page=${i})}" th:text="${i+1}"></a>
+                    </li>
+                    <li class="page-item" th:classappend="${historial.last} ? 'disabled'">
+                        <a class="page-link" th:href="@{/subastas/{id}(id=${subasta.id}, page=${historial.number+1})}">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div sec:authorize="hasRole('COMPRADOR')" class="d-flex gap-2 mt-3">
+                <form th:action="@{/comprador/favoritos/{id}(id=${objeto.id})}" method="post" class="m-0">
+                    <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-heart"></i> Favorito</button>
+                </form>
+                <form th:action="@{/comprador/seguimientos/{id}(id=${subasta.id})}" method="post" class="m-0">
+                    <button class="btn btn-outline-secondary" type="submit"><i class="bi bi-eye"></i> Seguir</button>
+                </form>
+            </div>
+
+            <div sec:authorize="hasRole('COMPRADOR')" th:if="${estadoEfectivo.name() == 'ACTIVA'}" class="mt-3">
+                <form th:action="@{/comprador/subastas/{id}/ofertar(id=${subasta.id})}" method="post" class="row g-2">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <div class="col-8">
+                        <input class="form-control" type="number" name="monto" th:value="${montoMinimo}" min="1" required>
+                    </div>
+                    <div class="col-4">
+                        <button class="btn btn-primary w-100" type="submit">Ofertar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div th:if="${puedeAbrirDisputa}" class="alert alert-warning mt-3">
+                <p class="mb-2">¿Tuviste algún inconveniente con esta subasta? Puedes abrir una disputa dentro de los siete días siguientes al cierre.</p>
+                <a class="btn btn-outline-danger" th:href="@{/disputas/nueva(subasta=${subasta.id})}">Abrir disputa</a>
+            </div>
+            <div th:if="${puedeVerDisputa}" class="mt-3">
+                <a class="btn btn-outline-primary" th:href="@{/disputas/{id}(id=${disputa.id})}">Ver disputa</a>
+            </div>
+        </div>
+    </div>
+</main>
+</html>

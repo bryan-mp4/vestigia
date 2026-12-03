@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Error interno')}">
+<main th:fragment="contenido">
+    <section class="row justify-content-center py-5">
+        <div class="col-md-8 col-lg-6">
+            <div class="card text-center shadow-sm">
+                <div class="card-body p-5">
+                    <i class="bi bi-exclamation-octagon display-4 brand-mark" aria-hidden="true"></i>
+                    <h1 class="h2 mt-3">Algo salió mal</h1>
+                    <p class="text-secondary">
+                        No pudimos completar esta operación. Intenta de nuevo en unos momentos.
+                    </p>
+                    <p class="small text-secondary">
+                        Si el problema continúa, contacta al administrador del sistema.
+                    </p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+                        <a class="btn btn-outline-secondary" th:href="@{/catalogo}">Ir al catálogo</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

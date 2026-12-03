@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Mis publicaciones')}">
+<main th:fragment="contenido">
+    <section class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Mis publicaciones</h1>
+        <a class="btn btn-primary" th:href="@{/vendedor/objetos/nuevo}">Publicar objeto</a>
+    </section>
+
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-4" th:each="objeto : ${objetos}">
+            <article class="card h-100">
+                <div class="card-body">
+                    <div class="mb-2">
+                        <img th:if="${objeto.primeraImagen.isPresent()}"
+                             th:src="@{/imagenes/{id}(id=${objeto.primeraImagen.get().id})}"
+                             alt="Miniatura" class="img-fluid rounded" style="max-height: 160px; object-fit: cover;">
+                    </div>
+                    <h2 class="h5" th:text="${objeto.nombre}"></h2>
+                    <p class="text-secondary small mb-2" th:text="${objeto.categoria.nombre}"></p>
+                    <p>
+                        <span th:switch="${objeto.estado.name()}">
+                            <span th:case="'PENDIENTE_REVISION'" class="badge bg-warning text-dark">Pendiente de revisión</span>
+                            <span th:case="'CAMBIOS_SOLICITADOS'" class="badge bg-info">Cambios solicitados</span>
+                            <span th:case="'APROBADO'" class="badge bg-success">Aprobado</span>
+                            <span th:case="'RECHAZADO'" class="badge bg-danger">Rechazado</span>
+                        </span>
+                    </p>
+                    <p th:if="${comentarios[objeto.id] != null}" class="small text-secondary">
+                        <strong>Comentario del moderador:</strong> <span th:text="${comentarios[objeto.id]}"></span>
+                    </p>
+                    <a th:if="${objeto.puedeEditarVendedor()}" class="btn btn-sm btn-outline-primary"
+                       th:href="@{/vendedor/objetos/{id}/editar(id=${objeto.id})}">Editar</a>
+                </div>
+            </article>
+        </div>
+    </div>
+
+    <p th:if="${#lists.isEmpty(objetos)}" class="text-secondary mt-3">
+        Aún no has publicado objetos.
+    </p>
+</main>
+</html>

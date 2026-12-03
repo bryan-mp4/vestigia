@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Disputa')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3">Disputa</h1>
+    <div class="card mb-3">
+        <div class="card-body">
+            <p><strong>Subasta:</strong> <span th:text="${disputa.subasta.objeto.nombre}"></span></p>
+            <p><strong>Estado:</strong> <span th:text="${disputa.estado.etiqueta}"></span></p>
+            <p><strong>Motivo:</strong> <span th:text="${disputa.motivo.etiqueta}"></span></p>
+            <p th:text="${disputa.descripcion}"></p>
+            <div th:if="${disputa.estaResuelta()}">
+                <p><strong>Resolución:</strong> <span th:text="${disputa.resolucion.etiqueta}"></span></p>
+                <p th:text="${disputa.justificacionResolucion}"></p>
+            </div>
+        </div>
+    </div>
+
+    <div th:if="${disputa.estado.name() == 'ABIERTA'}">
+        <form th:action="@{/moderador/disputas/{id}/tomar(id=${disputa.id})}" method="post">
+            <button class="btn btn-primary" type="submit">Tomar disputa</button>
+        </form>
+    </div>
+
+    <h2 class="h5 mt-3">Mensajes</h2>
+    <div class="list-group mb-3">
+        <div class="list-group-item" th:each="m : ${mensajes}">
+            <div class="d-flex w-100 justify-content-between">
+                <strong th:text="${m.autor.nombre}"></strong>
+                <small th:text="${@formato.fecha(m.creadoEn)}"></small>
+            </div>
+            <p class="mb-0" th:text="${m.contenido}"></p>
+        </div>
+    </div>
+
+    <div th:if="${!disputa.estaResuelta()}">
+        <form th:action="@{/moderador/disputas/{id}/mensajes(id=${disputa.id})}" method="post" class="mb-3">
+            <div class="form-floating">
+                <textarea class="form-control textarea-tall" name="contenido" id="contenido" required></textarea>
+                <label for="contenido">Solicitar información</label>
+            </div>
+            <button class="btn btn-outline-primary mt-2" type="submit">Enviar</button>
+        </form>
+
+        <form th:action="@{/moderador/disputas/{id}/resolver(id=${disputa.id})}" method="post">
+            <div class="mb-3">
+                <label class="form-label">Resolución</label>
+                <select class="form-select" name="resolucion" required>
+                    <option value="A_FAVOR_COMPRADOR">A favor del comprador</option>
+                    <option value="A_FAVOR_VENDEDOR">A favor del vendedor</option>
+                    <option value="ACUERDO">Acuerdo</option>
+                </select>
+            </div>
+            <div class="form-floating mb-3">
+                <textarea class="form-control textarea-tall" name="justificacion" id="justificacion" required></textarea>
+                <label for="justificacion">Justificación (mín. 30 caracteres)</label>
+            </div>
+            <button class="btn btn-primary" type="submit">Resolver</button>
+        </form>
+    </div>
+</main>
+</html>

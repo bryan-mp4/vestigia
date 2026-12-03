@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Acceso denegado')}">
+<main th:fragment="contenido">
+    <section class="row justify-content-center py-5">
+        <div class="col-md-8 col-lg-6">
+            <div class="card text-center shadow-sm">
+                <div class="card-body p-5">
+                    <i class="bi bi-shield-lock display-4 brand-mark" aria-hidden="true"></i>
+                    <h1 class="h2 mt-3">Acceso denegado</h1>
+                    <p class="text-secondary">Tu rol no tiene permiso para consultar esta página.</p>
+                    <div class="d-flex flex-wrap justify-content-center gap-2">
+                        <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+                        <a class="btn btn-outline-secondary" th:href="@{/login}">Iniciar sesión con otra cuenta</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(contenido, titulo)">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' | Vestigia'">Vestigia</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.css}">
+    <link rel="stylesheet" th:href="@{/css/vestigia.css}">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-vestigia">
+        <div class="container">
+            <a class="navbar-brand fw-semibold" th:href="@{/}">
+                <i class="bi bi-bank brand-mark me-2" aria-hidden="true"></i>Vestigia
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#menuPrincipal" aria-controls="menuPrincipal"
+                    aria-expanded="false" aria-label="Abrir navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" th:href="@{/#catalogo}">Catálogo</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('VENDEDOR')">
+                        <a class="nav-link" th:href="@{/vendedor/objetos}">Mis publicaciones</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('VENDEDOR')">
+                        <a class="nav-link" th:href="@{/vendedor/objetos/nuevo}">Publicar objeto</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('COMPRADOR')">
+                        <a class="nav-link" th:href="@{/comprador/favoritos}">Favoritos</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('COMPRADOR')">
+                        <a class="nav-link" th:href="@{/comprador/siguiendo}">Siguiendo</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('COMPRADOR')">
+                        <a class="nav-link" th:href="@{/comprador/avisos}">Avisos</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('TASADOR')">
+                        <a class="nav-link" th:href="@{/tasador/objetos}">Objetos por verificar</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('MODERADOR')">
+                        <a class="nav-link" th:href="@{/moderador/publicaciones}">Publicaciones pendientes</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')">
+                        <a class="nav-link" th:href="@{/admin/usuarios}">Usuarios</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')">
+                        <a class="nav-link" th:href="@{/admin/categorias}">Categorías</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('ADMINISTRADOR')">
+                        <a class="nav-link" th:href="@{/admin/subastas}">Subastas</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('VENDEDOR')">
+                        <a class="nav-link" th:href="@{/disputas}">Disputas</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('COMPRADOR')">
+                        <a class="nav-link" th:href="@{/disputas}">Disputas</a>
+                    </li>
+                    <li class="nav-item" sec:authorize="hasRole('MODERADOR')">
+                        <a class="nav-link" th:href="@{/moderador/disputas}">Disputas</a>
+                    </li>
+                </ul>
+                <div sec:authorize="isAnonymous()" class="d-flex gap-2">
+                    <a class="btn btn-outline-light btn-sm" th:href="@{/login}">Iniciar sesión</a>
+                    <a class="btn btn-light btn-sm" th:href="@{/registro}">Registrarme</a>
+                </div>
+                <div sec:authorize="isAuthenticated()" class="d-flex flex-column flex-lg-row align-items-lg-center gap-2">
+                    <a sec:authorize="hasRole('COMPRADOR')" class="btn btn-outline-light btn-sm position-relative" th:href="@{/comprador/avisos}">
+                        <i class="bi bi-bell"></i>
+                        <span th:if="${notificacionesNoLeidas != null and notificacionesNoLeidas > 0}" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                              th:text="${notificacionesNoLeidas}">0</span>
+                    </a>
+                    <span class="text-white small">
+                        <span sec:authentication="principal.nombre"></span>
+                        <span sec:authorize="hasRole('ADMINISTRADOR')" class="badge text-bg-light ms-1">Administrador</span>
+                        <span sec:authorize="hasRole('VENDEDOR')" class="badge text-bg-light ms-1">Vendedor</span>
+                        <span sec:authorize="hasRole('COMPRADOR')" class="badge text-bg-light ms-1">Comprador</span>
+                        <span sec:authorize="hasRole('TASADOR')" class="badge text-bg-light ms-1">Tasador</span>
+                        <span sec:authorize="hasRole('MODERADOR')" class="badge text-bg-light ms-1">Moderador</span>
+                    </span>
+                    <form th:action="@{/logout}" method="post" class="m-0">
+                        <button class="btn btn-outline-light btn-sm" type="submit">Cerrar sesión</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${successMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${errorMessage}"></span>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+        </div>
+        <th:block th:replace="${contenido}"></th:block>
+    </main>
+
+    <footer class="site-footer py-3">
+        <div class="container small d-flex flex-column flex-sm-row justify-content-between gap-1">
+            <span>Vestigia · Subastas de objetos históricos y coleccionables</span>
+            <span>Patrimonio, historia y confianza</span>
+        </div>
+    </footer>
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+</body>
+</html>

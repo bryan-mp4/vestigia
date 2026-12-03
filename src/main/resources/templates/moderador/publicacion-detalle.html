@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Revisar publicación')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3" th:text="${objeto.nombre}"></h1>
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div th:each="img : ${objeto.imagenes}">
+                <img th:src="@{/imagenes/{id}(id=${img.id})}" class="img-fluid rounded mb-2" alt="Imagen">
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <p th:text="${objeto.descripcion}"></p>
+            <ul class="list-unstyled">
+                <li><strong>Vendedor:</strong> <span th:text="${objeto.vendedor.nombre}"></span></li>
+                <li><strong>Categoría:</strong> <span th:text="${objeto.categoria.nombre}"></span></li>
+                <li><strong>Época u origen:</strong> <span th:text="${objeto.epocaOrigen}"></span></li>
+                <li><strong>Estado de conservación:</strong> <span th:text="${objeto.estadoConservacion}"></span></li>
+                <li><strong>Precio base:</strong> <span th:text="${@formato.dinero(objeto.precioBaseCop)}"></span></li>
+            </ul>
+
+            <form th:action="@{/moderador/publicaciones/{id}/decision(id=${objeto.id})}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Decisión</label>
+                    <select class="form-select" name="decision" required>
+                        <option value="APROBADO">Aprobar</option>
+                        <option value="RECHAZADO">Rechazar</option>
+                        <option value="CAMBIOS_SOLICITADOS">Solicitar cambios</option>
+                    </select>
+                </div>
+                <div class="form-floating mb-3">
+                    <textarea class="form-control textarea-tall" name="comentario" id="comentario"></textarea>
+                    <label for="comentario">Comentario (obligatorio para rechazar o pedir cambios, mín. 20 caracteres)</label>
+                </div>
+                <button class="btn btn-primary" type="submit">Registrar decisión</button>
+            </form>
+        </div>
+    </div>
+</main>
+</html>

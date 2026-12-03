@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Categorías')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3">Categorías</h1>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form th:action="@{/admin/categorias}" th:object="${categoriaFormulario}" method="post" class="row g-2 align-items-end">
+                <div class="col-md-8">
+                    <div class="form-floating">
+                        <input class="form-control" id="nombre" th:field="*{nombre}" type="text" placeholder="Nombre">
+                        <label for="nombre">Nueva categoría</label>
+                    </div>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-primary w-100" type="submit">Crear</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Estado</th>
+                    <th>Editar nombre</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="c : ${categorias}">
+                    <td th:text="${c.nombre}"></td>
+                    <td>
+                        <span th:if="${c.activa}" class="badge bg-success">Activa</span>
+                        <span th:unless="${c.activa}" class="badge bg-secondary">Inactiva</span>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/categorias/{id}/nombre(id=${c.id})}" th:object="${categoriaFormulario}" method="post" class="d-flex gap-2">
+                            <input class="form-control form-control-sm" name="nombre" th:value="${c.nombre}" type="text">
+                            <button class="btn btn-sm btn-outline-primary" type="submit">Guardar</button>
+                        </form>
+                        <div class="text-danger small" th:if="${categoriaErrorId != null and categoriaErrorId == c.id}" th:errors="*{nombre}"></div>
+                    </td>
+                    <td>
+                        <form th:action="@{/admin/categorias/{id}/estado(id=${c.id})}" method="post" class="d-inline">
+                            <input type="hidden" name="activa" th:value="${!c.activa}">
+                            <button class="btn btn-sm" th:classappend="${c.activa} ? 'btn-outline-danger' : 'btn-outline-success'" type="submit"
+                                    th:text="${c.activa} ? 'Desactivar' : 'Activar'"></button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(categorias)}">
+                    <td colspan="4" class="text-center text-secondary">No hay categorías.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</html>

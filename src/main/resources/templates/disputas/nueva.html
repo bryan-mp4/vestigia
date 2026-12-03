@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Abrir disputa')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3">Abrir disputa</h1>
+    <p class="text-secondary">Subasta: <span th:text="${subasta.objeto.nombre}"></span></p>
+    <form th:action="@{/disputas}" method="post">
+        <input type="hidden" name="subastaId" th:value="${subasta.id}">
+        <div class="mb-3">
+            <label class="form-label" for="motivo">Motivo</label>
+            <select class="form-select" name="motivo" id="motivo" required>
+                <option th:each="m : ${motivos}" th:value="${m}" th:text="${m.etiqueta}"></option>
+            </select>
+        </div>
+        <div class="form-floating mb-3">
+            <textarea class="form-control textarea-tall" name="descripcion" id="descripcion" required></textarea>
+            <label for="descripcion">Descripción (mín. 30 caracteres)</label>
+        </div>
+        <button class="btn btn-primary" type="submit">Abrir disputa</button>
+    </form>
+</main>
+</html>

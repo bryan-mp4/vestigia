@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, ${edicion} ? 'Editar objeto' : 'Publicar objeto')}">
+<main th:fragment="contenido">
+    <h1 th:text="${edicion} ? 'Editar objeto' : 'Publicar objeto'"></h1>
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${edicion} ? @{'/vendedor/objetos/' + ${objetoId}} : @{/vendedor/objetos}"
+                  th:object="${formulario}" method="post" enctype="multipart/form-data">
+                <div class="form-floating mb-3">
+                    <input class="form-control" id="nombre" th:field="*{nombre}" type="text">
+                    <label for="nombre">Nombre</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></div>
+                </div>
+                <div class="form-floating mb-3">
+                    <textarea class="form-control textarea-tall" id="descripcion" th:field="*{descripcion}"></textarea>
+                    <label for="descripcion">Descripción</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('descripcion')}" th:errors="*{descripcion}"></div>
+                </div>
+                <div class="form-floating mb-3">
+                    <input class="form-control" id="epocaOrigen" th:field="*{epocaOrigen}" type="text">
+                    <label for="epocaOrigen">Época u origen</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('epocaOrigen')}" th:errors="*{epocaOrigen}"></div>
+                </div>
+                <div class="form-floating mb-3">
+                    <select class="form-select" id="estadoConservacion" th:field="*{estadoConservacion}">
+                        <option th:each="e : ${T(co.edu.uts.vestigia.catalogo.modelo.EstadoConservacion).values()}"
+                                th:value="${e}" th:text="${e}"></option>
+                    </select>
+                    <label for="estadoConservacion">Estado de conservación</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('estadoConservacion')}" th:errors="*{estadoConservacion}"></div>
+                </div>
+                <div class="form-floating mb-3">
+                    <select class="form-select" id="categoriaId" th:field="*{categoriaId}">
+                        <option value="">Selecciona una categoría</option>
+                        <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombre}"></option>
+                    </select>
+                    <label for="categoriaId">Categoría</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('categoriaId')}" th:errors="*{categoriaId}"></div>
+                </div>
+                <div class="form-floating mb-3">
+                    <input class="form-control" id="precioBaseCop" th:field="*{precioBaseCop}" type="number" min="1">
+                    <label for="precioBaseCop">Precio base (COP)</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('precioBaseCop')}" th:errors="*{precioBaseCop}"></div>
+                </div>
+
+                <div th:unless="${edicion}" class="mb-3">
+                    <label class="form-label" for="imagenes">Imágenes (1 a 5, JPG o PNG, máx. 5 MB)</label>
+                    <input class="form-control" id="imagenes" name="imagenes" type="file" multiple accept="image/jpeg,image/png">
+                    <div class="text-danger small" th:if="${#fields.hasGlobalErrors()}">
+                        <span th:each="e : ${#fields.globalErrors()}" th:text="${e}"></span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Guardar</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/vendedor/objetos}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</html>

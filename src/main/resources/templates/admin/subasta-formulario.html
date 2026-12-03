@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, ${edicion} ? 'Editar subasta' : 'Nueva subasta')}">
+<main th:fragment="contenido">
+    <h1 th:text="${edicion} ? 'Editar subasta' : 'Nueva subasta'"></h1>
+    <div class="card">
+        <div class="card-body">
+            <form th:action="${edicion} ? @{'/admin/subastas/' + ${subastaId}} : @{/admin/subastas}" th:object="${formulario}" method="post">
+                <div th:if="${edicion}">
+                    <input type="hidden" th:field="*{objetoId}">
+                </div>
+                <div th:unless="${edicion}" class="form-floating mb-3">
+                    <select class="form-select" id="objetoId" th:field="*{objetoId}">
+                        <option value="">Selecciona un objeto</option>
+                        <option th:each="o : ${objetosDisponibles}" th:value="${o.id}" th:text="${o.nombre}"></option>
+                    </select>
+                    <label for="objetoId">Objeto</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('objetoId')}" th:errors="*{objetoId}"></div>
+                </div>
+                <div th:if="${edicion}" class="mb-3">
+                    <strong>Objeto:</strong> <span th:text="${objetoSeleccionado.nombre}"></span>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <input class="form-control" id="precioBaseCop" th:field="*{precioBaseCop}" type="number" min="1">
+                    <label for="precioBaseCop">Precio base (COP)</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('precioBaseCop')}" th:errors="*{precioBaseCop}"></div>
+                </div>
+                <div class="form-floating mb-3">
+                    <input class="form-control" id="incrementoMinimoCop" th:field="*{incrementoMinimoCop}" type="number" min="1">
+                    <label for="incrementoMinimoCop">Incremento mínimo (COP)</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('incrementoMinimoCop')}" th:errors="*{incrementoMinimoCop}"></div>
+                </div>
+                <div class="form-floating mb-3">
+                    <input class="form-control" id="inicio" name="inicio" type="datetime-local"
+                           th:value="${formulario.inicio != null ? #temporals.format(formulario.inicio, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                    <label for="inicio">Inicio (hora de Colombia)</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('inicio')}" th:errors="*{inicio}"></div>
+                </div>
+                <div class="form-floating mb-3">
+                    <input class="form-control" id="fin" name="fin" type="datetime-local"
+                           th:value="${formulario.fin != null ? #temporals.format(formulario.fin, 'yyyy-MM-dd''T''HH:mm') : ''}">
+                    <label for="fin">Fin (hora de Colombia)</label>
+                    <div class="text-danger small" th:if="${#fields.hasErrors('fin')}" th:errors="*{fin}"></div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button class="btn btn-primary" type="submit">Guardar</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/subastas}">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</html>

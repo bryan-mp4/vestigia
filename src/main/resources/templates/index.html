@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Inicio')}">
+<main th:fragment="contenido">
+
+    <!-- Hero -->
+    <section class="hero-vestigia on-dark mb-0">
+        <div class="container py-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-7">
+                    <h1 class="fw-bold mb-3">Piezas con historia, subastadas con confianza</h1>
+                    <p class="lead mb-4">Descubre objetos de colección verificados por tasadores y participa en subastas en tiempo real.</p>
+                    <div class="d-flex flex-wrap gap-2">
+                        <a class="btn btn-gold btn-lg" th:href="@{/#destacadas}">Explorar subastas</a>
+                        <a th:if="${panelUrl == null}" class="btn btn-outline-parchment btn-lg" th:href="@{/registro}">Crear cuenta</a>
+                        <a th:if="${panelUrl != null}" class="btn btn-outline-parchment btn-lg" th:href="${panelUrl}">Ir a mi panel</a>
+                    </div>
+                </div>
+                <div class="col-lg-5 d-none d-lg-block text-center">
+                    <svg width="220" height="220" viewBox="0 0 200 200" class="ornamento-hero" aria-hidden="true">
+                        <circle cx="100" cy="100" r="88" fill="none" stroke="#B08D57" stroke-width="2"/>
+                        <circle cx="100" cy="100" r="72" fill="none" stroke="#B08D57" stroke-width="1"/>
+                        <rect x="88" y="60" width="24" height="60" fill="none" stroke="#B08D57" stroke-width="2"/>
+                        <path d="M60 140 Q100 120 140 140" fill="none" stroke="#B08D57" stroke-width="2"/>
+                        <path d="M55 150 Q100 135 145 150" fill="none" stroke="#B08D57" stroke-width="1.5"/>
+                    </svg>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cifras -->
+    <section class="section-ivory py-5">
+        <div class="container">
+            <div class="row g-3 text-center justify-content-center">
+                <div class="col-12 col-md-4">
+                    <div class="card p-3 h-100">
+                        <i class="bi bi-hammer stat-icon fs-3"></i>
+                        <div class="stat-number" th:text="${subastasActivas}">0</div>
+                        <div class="stat-label">Subastas activas</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card p-3 h-100">
+                        <i class="bi bi-box-seam stat-icon fs-3"></i>
+                        <div class="stat-number" th:text="${objetosCatalogo}">0</div>
+                        <div class="stat-label">Objetos en catálogo</div>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card p-3 h-100">
+                        <i class="bi bi-people stat-icon fs-3"></i>
+                        <div class="stat-number" th:text="${coleccionistas}">0</div>
+                        <div class="stat-label">Coleccionistas registrados</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Subastas destacadas -->
+    <section id="destacadas" class="section-parchment py-5">
+        <div class="container">
+            <h2 class="mb-3">Subastas destacadas</h2>
+            <div class="row g-4 justify-content-center" th:if="${!#lists.isEmpty(destacadas)}">
+                <div class="col-12 col-md-6 col-lg-4" th:each="s,iter : ${destacadas}">
+                    <article class="card h-100 subasta-card" th:classappend="${iter.first} ? ' destacada-primera'">
+                        <div class="img-ratio">
+                            <img th:if="${s.objeto.primeraImagen.isPresent()}"
+                                 th:src="@{/imagenes/{id}(id=${s.objeto.primeraImagen.get().id})}"
+                                 th:alt="${s.objeto.nombre}"
+                                 class="img-card"
+                                 loading="lazy"
+                                 onerror="this.onerror=null;this.src='/img/placeholder.svg'">
+                            <img th:unless="${s.objeto.primeraImagen.isPresent()}"
+                                 th:src="@{/img/placeholder.svg}"
+                                 th:alt="${s.objeto.nombre}"
+                                 class="img-card"
+                                 loading="lazy">
+                            <span class="badge bg-success badge-overlay">Activa</span>
+                            <span th:if="${!@formato.tiempoRestante(s.fechaFin, clock).contains('h') and !@formato.tiempoRestante(s.fechaFin, clock).contains('d') and @formato.tiempoRestante(s.fechaFin, clock) != 'Finalizada'}"
+                                  class="badge bg-danger badge-overlay badge-overlay-right">Por cerrar</span>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h3 class="h5 mb-1" th:text="${s.objeto.nombre}"></h3>
+                            <p class="text-secondary small mb-2" th:text="${s.objeto.categoria.nombre}"></p>
+                            <p class="mb-1 small text-secondary">Precio actual</p>
+                            <p class="h4 mb-2" th:text="${@formato.dinero(precioActualPorSubasta[s.id])}"></p>
+                            <div class="d-flex gap-3 text-secondary small mb-3">
+                                <span><i class="bi bi-people"></i> <span th:text="${pujasPorSubasta[s.id]}"></span></span>
+                                <span><i class="bi bi-clock"></i> <span th:text="${@formato.tiempoRestante(s.fechaFin, clock)}"></span></span>
+                            </div>
+                            <a class="btn btn-outline-primary mt-auto" th:href="@{/subastas/{id}(id=${s.id})}">Ver detalle</a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+            <p th:if="${#lists.isEmpty(destacadas)}" class="text-secondary">No hay subastas en curso en este momento.</p>
+        </div>
+    </section>
+
+    <!-- Próximamente -->
+    <section class="section-ivory py-5">
+        <div class="container">
+            <h2 class="mb-3">Próximamente</h2>
+            <div class="row g-4 justify-content-center" th:if="${!#lists.isEmpty(proximas)}">
+                <div class="col-12 col-md-6 col-lg-4" th:each="s : ${proximas}">
+                    <div class="card p-3 h-100">
+                        <h3 class="h6" th:text="${s.objeto.nombre}"></h3>
+                        <p class="text-secondary small mb-1" th:text="${s.objeto.categoria.nombre}"></p>
+                        <p class="small mb-0"><strong>Inicia:</strong> <span th:text="${@formato.fecha(s.fechaInicio)}"></span></p>
+                    </div>
+                </div>
+            </div>
+            <p th:if="${#lists.isEmpty(proximas)}" class="text-secondary">No hay subastas programadas.</p>
+        </div>
+    </section>
+
+    <!-- Categorías -->
+    <section class="section-parchment py-5">
+        <div class="container">
+            <h2 class="mb-3">Explora por categoría</h2>
+            <div class="row g-4 justify-content-center">
+                <div class="col-6 col-md-4 col-lg-3" th:each="c : ${categorias}">
+                    <div class="card text-center p-3 h-100">
+                        <i class="bi fs-2 brand-mark" th:classappend="${@formato.iconoCategoria(c.nombre)}"></i>
+                        <div class="fw-semibold mt-2" th:text="${c.nombre}"></div>
+                        <div class="text-secondary small" th:text="${objetosPorCategoria[c.id]} + ' objetos'"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cómo funciona -->
+    <section class="section-ivory py-5">
+        <div class="container">
+            <h2 class="mb-3">Cómo funciona</h2>
+            <div class="row g-4 text-center">
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card p-3 h-100">
+                        <i class="bi bi-plus-circle fs-2 brand-mark"></i>
+                        <h3 class="h6 mt-2">Publica</h3>
+                        <p class="small text-secondary mb-0">El vendedor publica el objeto con imágenes.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card p-3 h-100">
+                        <i class="bi bi-patch-check fs-2 brand-mark"></i>
+                        <h3 class="h6 mt-2">Verificamos</h3>
+                        <p class="small text-secondary mb-0">Un tasador verifica la autenticidad.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card p-3 h-100">
+                        <i class="bi bi-hammer fs-2 brand-mark"></i>
+                        <h3 class="h6 mt-2">Puja</h3>
+                        <p class="small text-secondary mb-0">Los compradores ofertan en la subasta.</p>
+                    </div>
+                </div>
+                <div class="col-12 col-md-6 col-lg-3">
+                    <div class="card p-3 h-100">
+                        <i class="bi bi-trophy fs-2 brand-mark"></i>
+                        <h3 class="h6 mt-2">Gana</h3>
+                        <p class="small text-secondary mb-0">El mayor postor se lleva la pieza.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Confianza -->
+    <section class="section-parchment py-5">
+        <div class="container">
+            <div class="card p-4">
+                <h2 class="h4">Confianza</h2>
+                <ul class="mb-0">
+                    <li>Tasadores verifican la autenticidad de las piezas.</li>
+                    <li>El historial de pujas es inmutable.</li>
+                    <li>Las publicaciones son moderadas antes de subastarse.</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA final -->
+    <section class="section-ivory py-5">
+        <div class="container">
+            <div class="card text-center p-4 on-dark cta-band">
+                <h2 class="h4">¿Listo para participar?</h2>
+                <p class="text-secondary">Crea tu cuenta y empieza a explorar subastas.</p>
+                <a class="btn btn-gold" th:href="@{/registro}">Crear cuenta</a>
+            </div>
+        </div>
+    </section>
+
+    <footer class="site-footer py-3 mt-4 on-dark footer-dark">
+        <div class="container small d-flex flex-column flex-sm-row justify-content-between gap-1">
+            <span>Vestigia · Subastas de objetos históricos y coleccionables</span>
+            <span>Datos de demostración. Patrimonio, historia y confianza.</span>
+        </div>
+    </footer>
+</main>
+</html>

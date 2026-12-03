@@ -1,0 +1,93 @@
+/* Variables de paleta Vestigia */
+:root {
+  --bs-primary: #1F2A44;  --bs-primary-rgb: 31,42,68;
+  --bs-secondary: #6B6B6B; --bs-secondary-rgb: 107,107,107;
+  --bs-success: #2F6B4F;  --bs-success-rgb: 47,107,79;
+  --bs-warning: #C98A1B;  --bs-warning-rgb: 201,138,27;
+  --bs-danger: #A4262C;   --bs-danger-rgb: 164,38,44;
+  --bs-info: #2D6A8F;     --bs-info-rgb: 45,106,143;
+  --bs-body-bg: #F7F3EA;  --bs-body-color: #222222;
+  --bs-border-color: #E2DACB;
+  --bs-link-color: #1F2A44; --bs-link-hover-color: #7A1F2B;
+  --bs-heading-color: #1F2A44;
+  --vst-gold: #B08D57; --vst-gold-dark: #8A6A35; --vst-burgundy: #7A1F2B;
+  --vst-parchment: #F7F3EA; --vst-ink: #1F2A44; --vst-midnight: #141C30;
+  --vst-stone: #D9D2C3;
+}
+
+/* Tipografía */
+h1,h2,h3 { font-family: Georgia, "Times New Roman", serif; }
+
+/* Fondos oscuros */
+.on-dark { color: #F7F3EA; --bs-heading-color: #F7F3EA; }
+.on-dark .text-secondary { color: #D9D2C3 !important; }
+.on-dark a { color: #F7F3EA; }
+
+/* Navbar */
+.navbar-vestigia { background: #1F2A44; border-bottom: 3px solid var(--vst-gold); }
+.navbar-vestigia .nav-link { color: #F7F3EA; }
+.navbar-vestigia .nav-link:hover { color: var(--vst-gold); text-decoration: underline; text-decoration-color: var(--vst-gold); }
+.navbar-vestigia .navbar-toggler { border-color: rgba(247,243,234,0.5); }
+.navbar-vestigia .navbar-toggler-icon { filter: invert(1); }
+
+/* Botones */
+.btn-primary { --bs-btn-bg:#1F2A44; --bs-btn-border-color:#1F2A44; --bs-btn-hover-bg:#141C30; --bs-btn-hover-border-color:#141C30; --bs-btn-active-bg:#141C30; }
+.btn-outline-primary { --bs-btn-color:#1F2A44; --bs-btn-border-color:#1F2A44; --bs-btn-hover-bg:#1F2A44; }
+.btn-gold { background: #B08D57; color: #141C30; border: 1px solid #B08D57; }
+.btn-gold:hover { background: #C4A26D; color: #141C30; border-color: #C4A26D; }
+.btn-gold:focus-visible { outline: 3px solid #8A6A35; outline-offset: 2px; }
+.btn-outline-parchment { color: #F7F3EA; border-color: #F7F3EA; }
+.btn-outline-parchment:hover { background: #F7F3EA; color: #1F2A44; }
+
+/* Tarjetas */
+.card { background:#FFFFFF; border:1px solid #E2DACB; }
+.subasta-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.subasta-card:hover { transform: translateY(-4px); box-shadow: 0 0.5rem 1rem rgba(31,42,68,0.15); }
+.destacada-primera { border: 2px solid var(--vst-gold); }
+
+/* Hero */
+.hero-vestigia {
+    background: linear-gradient(135deg, #1F2A44 0%, #141C30 100%);
+    border-bottom: 3px solid var(--vst-gold);
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+}
+.hero-vestigia h1 { font-size: 2.5rem; }
+.ornamento-hero { opacity: 0.85; }
+
+/* Imágenes de tarjetas */
+.img-card { width: 100%; height: 100%; object-fit: cover; background: #E2DACB; border-top-left-radius: 0.375rem; border-top-right-radius: 0.375rem; }
+.img-cover { height: 200px; object-fit: cover; width: 100%; }
+.img-ratio { position: relative; width: 100%; }
+.img-ratio::before { content: ""; display: block; padding-top: 75%; }
+.img-ratio > img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Insignia superpuesta */
+.badge-overlay { position: absolute; top: 0.5rem; left: 0.5rem; box-shadow: 0 0.125rem 0.25rem rgba(0,0,0,0.2); }
+.badge-overlay-right { left: auto; right: 0.5rem; }
+.textarea-tall { height: 120px; }
+
+/* Franja de cifras */
+.stat-number { font-family: Georgia, "Times New Roman", serif; color: #1F2A44; font-size: 2.5rem; font-weight: bold; }
+.stat-label { color: #6B6B6B; }
+.stat-icon { color: #8A6A35; }
+
+/* Secciones alternas */
+.section-parchment { background: #F7F3EA; }
+.section-ivory { background: #FFFFFF; }
+
+/* Pie */
+.site-footer { background: #FFFFFF; border-top: 1px solid #E2DACB; }
+.cta-band { background: linear-gradient(135deg, #1F2A44 0%, #141C30 100%); }
+.footer-dark { background: #1F2A44; }
+
+/* Brand mark */
+.brand-mark { color: var(--vst-gold-dark); }
+
+/* Paginación activa */
+.page-item.active .page-link { background: #1F2A44; border-color: #1F2A44; color: #F7F3EA; }
+
+/* Responsive */
+@media (max-width: 576px) {
+    .hero-vestigia h1 { font-size: 1.75rem; }
+}

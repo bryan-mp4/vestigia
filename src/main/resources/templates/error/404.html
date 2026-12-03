@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'No encontrado')}">
+<main th:fragment="contenido">
+    <section class="row justify-content-center py-5">
+        <div class="col-md-8 col-lg-6">
+            <div class="card text-center shadow-sm">
+                <div class="card-body p-5">
+                    <i class="bi bi-cone-striped display-4 brand-mark" aria-hidden="true"></i>
+                    <h1 class="h2 mt-3">Página no encontrada</h1>
+                    <p class="text-secondary">
+                        Esta funcionalidad aún está en construcción o la ruta no existe.
+                    </p>
+                    <a class="btn btn-primary" th:href="@{/}">Volver al inicio</a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</html>

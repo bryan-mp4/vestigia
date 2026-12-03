@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="estado(icono, titulo, mensaje)" class="empty-state text-center py-4">
+    <i class="bi display-5 brand-mark" th:classappend="${icono}" aria-hidden="true"></i>
+    <p class="fw-semibold mt-3 mb-1" th:text="${titulo}">Sin resultados</p>
+    <p class="text-secondary mb-0" th:text="${mensaje}">Todavía no hay información para mostrar.</p>
+</div>
+</body>
+</html>

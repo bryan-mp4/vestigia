@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Mis disputas')}">
+<main th:fragment="contenido">
+    <section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h1 class="mb-1">Mis disputas</h1>
+            <p class="text-secondary mb-0">Sigue el estado de las disputas en las que participas.</p>
+        </div>
+        <a class="btn btn-outline-primary" th:href="@{/catalogo}">Explorar catálogo</a>
+    </section>
+
+    <div class="table-responsive" th:if="${!#lists.isEmpty(disputas)}">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Objeto</th>
+                    <th>Motivo</th>
+                    <th>Estado</th>
+                    <th>Abierta</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="d : ${disputas}">
+                    <td th:text="${d.subasta.objeto.nombre}"></td>
+                    <td th:text="${d.motivo.etiqueta}"></td>
+                    <td>
+                        <span th:switch="${d.estado.name()}">
+                            <span th:case="'ABIERTA'" class="badge bg-warning text-dark">Abierta</span>
+                            <span th:case="'EN_REVISION'" class="badge bg-info">En revisión</span>
+                            <span th:case="'RESUELTA'" class="badge bg-success">Resuelta</span>
+                        </span>
+                    </td>
+                    <td th:text="${@formato.fecha(d.creadaEn)}"></td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-primary"
+                           th:href="@{/disputas/{id}(id=${d.id})}">Ver detalle</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card" th:if="${#lists.isEmpty(disputas)}">
+        <div class="card-body">
+            <div th:replace="~{fragments/estado-vacio :: estado('bi-shield-check', 'Aún no hay disputas', 'Cuando abras o recibas una disputa, aparecerá en esta lista.')}"></div>
+        </div>
+    </div>
+</main>
+</html>

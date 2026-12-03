@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Detalle de objeto')}">
+<main th:fragment="contenido">
+    <nav aria-label="breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/catalogo}">Catálogo</a></li>
+            <li class="breadcrumb-item active" th:text="${objeto.nombre}"></li>
+        </ol>
+    </nav>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div id="galeria" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-inner">
+                    <div class="carousel-item" th:each="img,iter : ${objeto.imagenes}" th:classappend="${iter.first} ? 'active'">
+                        <img th:src="@{/imagenes/{id}(id=${img.id})}" class="d-block w-100 rounded" alt="Imagen del objeto">
+                    </div>
+                    <div class="carousel-item active" th:if="${#lists.isEmpty(objeto.imagenes)}">
+                        <img th:src="@{/img/placeholder.svg}" class="d-block w-100 rounded" alt="Sin imagen">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h1 th:text="${objeto.nombre}"></h1>
+            <p class="text-secondary" th:text="${objeto.categoria.nombre}"></p>
+            <p th:text="${objeto.descripcion}"></p>
+            <ul class="list-unstyled">
+                <li><strong>Época u origen:</strong> <span th:text="${objeto.epocaOrigen}"></span></li>
+                <li><strong>Estado de conservación:</strong> <span th:text="${objeto.estadoConservacion}"></span></li>
+                <li><strong>Precio base:</strong> <span th:text="${@formato.dinero(objeto.precioBaseCop)}"></span></li>
+            <li th:if="${dictamen != null and dictamen.resultado.name() == 'AUTENTICO'}">
+                <span class="badge bg-success">Verificado</span>
+            </li>
+            <li th:if="${dictamen != null and dictamen.valoracionEstimadaCop != null}" sec:authorize="!hasRole('COMPRADOR')">
+                <strong>Valoración estimada:</strong> <span th:text="${@formato.dinero(dictamen.valoracionEstimadaCop)}"></span>
+            </li>
+            </ul>
+        </div>
+    </div>
+</main>
+</html>

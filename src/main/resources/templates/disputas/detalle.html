@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Disputa')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3">Disputa</h1>
+    <div class="card mb-3">
+        <div class="card-body">
+            <p><strong>Subasta:</strong> <span th:text="${disputa.subasta.objeto.nombre}"></span></p>
+            <p><strong>Estado:</strong> <span th:text="${disputa.estado.etiqueta}"></span></p>
+            <p><strong>Motivo:</strong> <span th:text="${disputa.motivo.etiqueta}"></span></p>
+            <p th:text="${disputa.descripcion}"></p>
+            <div th:if="${disputa.estaResuelta()}">
+                <p><strong>Resolución:</strong> <span th:text="${disputa.resolucion.etiqueta}"></span></p>
+                <p th:text="${disputa.justificacionResolucion}"></p>
+            </div>
+            <a class="btn btn-sm btn-outline-secondary" th:href="@{/disputas}">Volver a mis disputas</a>
+        </div>
+    </div>
+
+    <h2 class="h5">Mensajes</h2>
+    <div class="list-group mb-3">
+        <div class="list-group-item" th:each="m : ${mensajes}">
+            <div class="d-flex w-100 justify-content-between">
+                <strong th:text="${m.autor.nombre}"></strong>
+                <small th:text="${@formato.fecha(m.creadoEn)}"></small>
+            </div>
+            <p class="mb-0" th:text="${m.contenido}"></p>
+        </div>
+    </div>
+
+    <div th:unless="${disputa.estaResuelta()}">
+        <form th:action="@{/disputas/{id}/mensajes(id=${disputa.id})}" method="post" class="mb-3">
+            <div class="form-floating">
+                <textarea class="form-control textarea-tall" name="contenido" id="contenido" required></textarea>
+                <label for="contenido">Responder / aportar información</label>
+            </div>
+            <button class="btn btn-primary mt-2" type="submit">Enviar</button>
+        </form>
+    </div>
+</main>
+</html>

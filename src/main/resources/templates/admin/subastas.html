@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Subastas')}">
+<main th:fragment="contenido">
+    <section class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Subastas</h1>
+        <a class="btn btn-primary" th:href="@{/admin/subastas/nueva}">Nueva subasta</a>
+    </section>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Objeto</th>
+                    <th>Estado</th>
+                    <th>Inicio (Colombia)</th>
+                    <th>Fin (Colombia)</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${subastas}">
+                    <td th:text="${s.objeto.nombre}"></td>
+                    <td>
+                        <span th:switch="${s.estado.name()}">
+                            <span th:case="'PROGRAMADA'" class="badge bg-info">Programada</span>
+                            <span th:case="'ACTIVA'" class="badge bg-success">Activa</span>
+                            <span th:case="'FINALIZADA'" class="badge bg-secondary">Finalizada</span>
+                        </span>
+                    </td>
+                    <td th:text="${@formato.fecha(s.fechaInicio)}"></td>
+                    <td th:text="${@formato.fecha(s.fechaFin)}"></td>
+                    <td>
+                        <a th:if="${s.estado.name() == 'PROGRAMADA'}" class="btn btn-sm btn-outline-primary"
+                           th:href="@{/admin/subastas/{id}/editar(id=${s.id})}">Editar</a>
+                        <form th:if="${s.estado.name() == 'PROGRAMADA'}" th:action="@{/admin/subastas/{id}/cancelar(id=${s.id})}" method="post" class="d-inline">
+                            <button class="btn btn-sm btn-outline-danger" type="submit">Cancelar</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(subastas)}">
+                    <td colspan="5" class="text-center text-secondary">No hay subastas.</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Avisos')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3">Avisos</h1>
+    <div class="list-group">
+        <div class="list-group-item" th:each="n : ${notificaciones}">
+            <div class="d-flex w-100 justify-content-between">
+                <h5 class="mb-1" th:text="${n.tipo}"></h5>
+                <small th:text="${@formato.fecha(n.creadaEn)}"></small>
+            </div>
+            <p class="mb-1" th:text="${n.mensaje}"></p>
+        </div>
+    </div>
+    <p th:if="${#lists.isEmpty(notificaciones)}" class="text-secondary mt-3">No tienes avisos.</p>
+</main>
+</html>

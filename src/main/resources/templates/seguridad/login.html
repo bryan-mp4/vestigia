@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Iniciar sesión')}">
+<main th:fragment="contenido">
+    <div class="row justify-content-center py-4">
+        <div class="col-md-8 col-lg-5">
+            <section class="card shadow-sm">
+                <div class="card-body p-4">
+                    <h1 class="h2 mb-3">Iniciar sesión</h1>
+                    <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                        Correo o contraseña incorrectos
+                    </div>
+                    <p class="small text-secondary">
+                        Las cuentas desactivadas no pueden iniciar sesión; contacta con el administrador.
+                    </p>
+                    <div th:if="${param.logout}" class="alert alert-success" role="status">
+                        Has cerrado sesión correctamente.
+                    </div>
+                    <form th:action="@{/login}" method="post">
+                        <div class="form-floating mb-3">
+                            <input class="form-control" id="correo" name="username" type="email"
+                                   autocomplete="username" placeholder="correo@ejemplo.test" required autofocus>
+                            <label for="correo">Correo electrónico</label>
+                        </div>
+                        <div class="form-floating mb-3">
+                            <input class="form-control" id="contrasena" name="password" type="password"
+                                   autocomplete="current-password" placeholder="Contraseña" required>
+                            <label for="contrasena">Contraseña</label>
+                        </div>
+                        <button class="btn btn-primary w-100" type="submit">Entrar</button>
+                    </form>
+                    <p class="text-secondary small mt-3 mb-0">
+                        ¿Aún no tienes cuenta? <a th:href="@{/registro}">Regístrate</a>.
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+</html>

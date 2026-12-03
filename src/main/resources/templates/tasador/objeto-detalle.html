@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{fragments/layout :: layout(~{::main}, 'Verificar objeto')}">
+<main th:fragment="contenido">
+    <h1 class="mb-3" th:text="${objeto.nombre}"></h1>
+    <p th:text="${objeto.descripcion}"></p>
+    <ul class="list-unstyled mb-3">
+        <li><strong>Categoría:</strong> <span th:text="${objeto.categoria.nombre}"></span></li>
+        <li><strong>Época u origen:</strong> <span th:text="${objeto.epocaOrigen}"></span></li>
+        <li><strong>Estado de conservación:</strong> <span th:text="${objeto.estadoConservacion}"></span></li>
+        <li><strong>Precio base:</strong> <span th:text="${@formato.dinero(objeto.precioBaseCop)}"></span></li>
+    </ul>
+
+    <div th:if="${dictamenVigente != null}" class="alert alert-info">
+        Dictamen vigente: <strong th:text="${dictamenVigente.resultado}"></strong>
+        (emitido el <span th:text="${@formato.fecha(dictamenVigente.emitidoEn)}"></span>)
+    </div>
+
+    <form th:action="@{/tasador/objetos/{id}/dictamen(id=${objeto.id})}" method="post">
+        <div class="mb-3">
+            <label class="form-label">Resultado</label>
+            <select class="form-select" name="resultado" required>
+                <option value="AUTENTICO">Auténtico</option>
+                <option value="NO_AUTENTICO">No auténtico</option>
+                <option value="NO_CONCLUYENTE">No concluyente</option>
+            </select>
+        </div>
+        <div class="form-floating mb-3">
+            <textarea class="form-control textarea-tall" name="justificacion" id="justificacion" required></textarea>
+            <label for="justificacion">Justificación (mín. 30 caracteres)</label>
+        </div>
+        <div class="form-floating mb-3">
+            <input class="form-control" type="number" name="valoracionEstimadaCop" id="valoracionEstimadaCop" min="1">
+            <label for="valoracionEstimadaCop">Valoración estimada (COP, obligatoria si es auténtico)</label>
+        </div>
+        <button class="btn btn-primary" type="submit">Registrar dictamen</button>
+    </form>
+</main>
+</html>
