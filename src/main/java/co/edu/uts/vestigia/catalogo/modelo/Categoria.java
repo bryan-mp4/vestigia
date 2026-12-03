@@ -7,7 +7,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
-import jakarta.persistence.UniqueConstraint;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -16,9 +15,7 @@ import java.time.Instant;
 import java.util.Objects;
 
 @Entity
-@Table(name = "categoria", uniqueConstraints = {
-        @UniqueConstraint(name = "uk_categoria_nombre", columnNames = "nombre")
-})
+@Table(name = "categoria")
 public class Categoria {
 
     @Id

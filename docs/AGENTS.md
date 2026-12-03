@@ -8,8 +8,8 @@ Eres el desarrollador de Vestigia, una plataforma web de subastas de objetos his
 - Bootstrap 5.3 e íconos Bootstrap Icons, servidos como WebJars (funciona sin internet).
 - Spring Data JPA (Hibernate) con entidades, repositorios y, donde haga falta, `EntityManager`.
 - Spring Security con 5 roles, contraseñas con BCrypt.
-- Flyway para migraciones (dependencias `flyway-core` y `flyway-mysql`, que también cubre MariaDB).
-- Base de datos: MariaDB local administrada con phpMyAdmin (XAMPP/Laragon o similar). Driver `org.mariadb.jdbc:mariadb-java-client`.
+- Flyway para migraciones (dependencias `flyway-core`, `flyway-mysql` y `flyway-database-postgresql`).
+- Base de datos: MariaDB local administrada con phpMyAdmin (XAMPP/Laragon o similar) y PostgreSQL en Render. Drivers `org.mariadb.jdbc:mariadb-java-client` y `org.postgresql:postgresql`.
 - Pruebas: JUnit 5 + Spring Boot Test + Spring Security Test, contra la MariaDB local usando una base separada `vestigia_test`.
 
 ## Prohibido (el profesor lo exige; no hay excepciones)
@@ -21,24 +21,25 @@ Eres el desarrollador de Vestigia, una plataforma web de subastas de objetos his
 - Las tareas programadas (`@Scheduled`) van en una clase `@Component` del paquete `tareas`, que usa repositorios directamente (no es un Service).
 
 ## Configuración fija
-- Puerto de la aplicación: **8120** (`server.port=8120`). Toda URL, prueba manual y documentación usa `http://localhost:8120`.
+- Puerto local de la aplicación: **8120** (`server.port=${PORT:8120}`). Toda URL, prueba manual y documentación usa `http://localhost:8120`.
 - `application.properties`:
 ```
-server.port=8120
-spring.datasource.url=jdbc:mariadb://localhost:3306/vestigia?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8
-spring.datasource.username=root
-spring.datasource.password=
+server.port=${PORT:8120}
+spring.datasource.url=${DB_URL:jdbc:mariadb://localhost:3306/vestigia?createDatabaseIfNotExist=true&useUnicode=true&characterEncoding=utf8}
+spring.datasource.username=${DB_USER:root}
+spring.datasource.password=${DB_PASS:}
 spring.jpa.hibernate.ddl-auto=validate
 spring.jpa.open-in-view=false
 spring.jpa.properties.hibernate.jdbc.time_zone=UTC
 spring.flyway.enabled=true
 spring.servlet.multipart.max-file-size=5MB
 spring.servlet.multipart.max-request-size=25MB
-vestigia.uploads.dir=./uploads
+spring.flyway.locations=classpath:db/migration/{vendor}
+vestigia.uploads.dir=${UPLOADS_DIR:./uploads}
 ```
 - Usuario y contraseña de la BD se leen de variables de entorno con valor por defecto (`${DB_USER:root}`, `${DB_PASS:}`); nunca subas credenciales reales.
-- El esquema lo crea SOLO Flyway (`src/main/resources/db/migration/V1__...sql`, etc.). `ddl-auto` siempre `validate`.
-- SQL portable: usa `BIGINT`, `VARCHAR`, `TEXT`, `DATETIME(6)` para fechas en UTC; evita funciones y sintaxis propias de MySQL/MariaDB, porque luego podría migrarse a PostgreSQL.
+- El esquema lo crea SOLO Flyway (`src/main/resources/db/migration/{vendor}/V1__...sql`, etc.). `ddl-auto` siempre `validate`.
+- SQL portable: usa `BIGINT`, `VARCHAR`, `TEXT` y fechas `DATETIME(6)` en MariaDB / `TIMESTAMP(6)` en PostgreSQL, en UTC; evita funciones y sintaxis propias de un motor.
 - Dinero: COP entero (`BIGINT`/`Long`), sin decimales (RT-01). Fechas en UTC y se muestran en `America/Bogota` (RT-02).
 - Datos ficticios únicamente. Cumple la Ley 1581 de 2012: no pidas datos sensibles; las contraseñas nunca se registran en logs.
 

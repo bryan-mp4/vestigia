@@ -29,10 +29,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.imageio.ImageIO;
-import java.awt.*;
-import java.awt.geom.RoundRectangle2D;
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -361,52 +357,11 @@ public class DatosDemo implements CommandLineRunner {
             Files.createDirectories(dir);
             String nombreArchivo = UUID.randomUUID() + ".png";
             Path destino = dir.resolve(nombreArchivo);
-            BufferedImage imagen = crearImagen(categoria.getNombre());
-            ImageIO.write(imagen, "png", destino.toFile());
+            GeneradorImagenPlaceholder.escribir(destino, categoria.getNombre(), "image/png");
             return "objetos/" + nombreArchivo;
         } catch (IOException e) {
             throw new RuntimeException("No se pudo generar la imagen placeholder.", e);
         }
-    }
-
-    private BufferedImage crearImagen(String categoria) {
-        int ancho = 1200;
-        int alto = 900;
-        BufferedImage imagen = new BufferedImage(ancho, alto, BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = imagen.createGraphics();
-        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-
-        Color inicio = new Color(0x1F, 0x2A, 0x44);
-        Color fin = new Color(0x14, 0x1C, 0x30);
-        GradientPaint gradiente = new GradientPaint(0, 0, inicio, ancho, alto, fin);
-        g.setPaint(gradiente);
-        g.fillRect(0, 0, ancho, alto);
-
-        Color oro = new Color(0xB0, 0x8D, 0x57);
-        g.setColor(oro);
-        g.setStroke(new BasicStroke(8f));
-        g.drawRect(24, 24, ancho - 48, alto - 48);
-        g.setStroke(new BasicStroke(2f));
-        g.drawRect(48, 48, ancho - 96, alto - 96);
-
-        String inicial = categoria.substring(0, 1).toUpperCase();
-        g.setFont(new Font("Serif", Font.BOLD, 320));
-        FontMetrics fm = g.getFontMetrics();
-        int x = (ancho - fm.stringWidth(inicial)) / 2;
-        int y = (alto + fm.getAscent()) / 2 - 60;
-        g.setColor(new Color(0xB0, 0x8D, 0x57, 90));
-        g.drawString(inicial, x, y);
-
-        g.setFont(new Font("Serif", Font.BOLD, 48));
-        g.setColor(new Color(0xF7, 0xF3, 0xEA));
-        String texto = "VESTIGIA \u00b7 " + categoria.toUpperCase();
-        FontMetrics fm2 = g.getFontMetrics();
-        int x2 = (ancho - fm2.stringWidth(texto)) / 2;
-        g.drawString(texto, x2, alto - 120);
-
-        g.dispose();
-        return imagen;
     }
 
     // helper to update estado (domain method not in Objeto; reflection not used)

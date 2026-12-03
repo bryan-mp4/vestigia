@@ -1,4 +1,9 @@
 target/
+.idea/
+*.iml
+uploads/
+.env
+application-local*.properties
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/
 !**/src/test/**/target/
